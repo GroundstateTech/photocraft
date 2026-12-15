@@ -95,4 +95,10 @@ out="$(APPIMAGE="$odd" "$APPDIR/AppRun" x)" || fail "launch with an odd path exi
 [ "$out" = "stub: x" ] || fail "odd path: $out"
 [ ! -e "$XDG_DATA_HOME" ] || fail "integrated an AppImage path that needs escaping"
 
+# 10. A directory occupying the launcher path must not collect temporary entries.
+mkdir -p "$DESKTOP"
+out="$("$APPDIR/AppRun" blocked)" || fail "launch blocked by launcher directory"
+[ "$out" = "stub: blocked" ] || fail "stub not launched"
+[ -z "$(find "$DESKTOP" -mindepth 1 -print -quit)" ] || fail "temporary entry leaked into directory"
+
 echo "AppRun desktop integration ok"
