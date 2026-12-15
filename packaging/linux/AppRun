@@ -39,13 +39,14 @@ integrate() {
   # TryExec, which would hide the entry; everything else is shipped as packaged.
   apps="$data/applications"
   mkdir -p "$apps" 2>/dev/null || return 0
-  tmp="$apps/.$DESK_ID.tmp.$$"
+  [ ! -d "$apps/$DESK_ID.desktop" ] || return 0
+  tmp="$(mktemp "$apps/.$DESK_ID.tmp.XXXXXXXX" 2>/dev/null)" || return 0
   esc="$(printf '%s' "$appimage" | sed 's/[\\&|]/\\&/g')"
   if sed -e "s|^Exec=.*|Exec=\"$esc\" %F|" -e '/^TryExec=/d' "$src_desktop" 2>/dev/null >"$tmp"; then
     if cmp -s "$tmp" "$apps/$DESK_ID.desktop"; then
       rm -f "$tmp"
     else
-      if mv -f "$tmp" "$apps/$DESK_ID.desktop" 2>/dev/null; then
+      if mv -fT "$tmp" "$apps/$DESK_ID.desktop" 2>/dev/null; then
         command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$apps" >/dev/null 2>&1
       else
         rm -f "$tmp"
